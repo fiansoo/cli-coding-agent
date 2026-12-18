@@ -1,11 +1,13 @@
 from email import message
 import os
 import argparse
+from tabnanny import verbose
 from dotenv import load_dotenv
 from openai import OpenAI
 
 parser = argparse.ArgumentParser(description="Chatbot")
 parser.add_argument("user_prompt", type=str, help="User prompt")
+parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
 args = parser.parse_args()
 
 load_dotenv()
@@ -29,10 +31,11 @@ def generate_content(client, messages):
     )
     if response.usage is None:
         raise RuntimeError("No usage metadata returned from OpenRouter")
-    input_token_usage = response.usage.prompt_tokens
-    output_token_usage = response.usage.completion_tokens
-    print("Prompt tokens:", input_token_usage)
-    print("Response tokens:", output_token_usage)
+    if args.verbose:
+        print("User prompt:", args.user_prompt)
+        print("Prompt tokens:", response.usage.prompt_tokens)
+        print("Response tokens:", response.usage.completion_tokens)
+
     print("Response:")
     print(response.choices[0].message.content)
 
