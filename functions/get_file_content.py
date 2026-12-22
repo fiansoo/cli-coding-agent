@@ -11,7 +11,7 @@ def get_file_content(working_directory: str, file_path: str) -> str:
             os.path.commonpath([working_dir_abs, target_dir]) == working_dir_abs
         )
         if not valid_target_dir:
-            return f'Error: Cannot list "{file_path}" as it is outside the permitted working directory'
+            return f'Error: Cannot read "{file_path}" as it is outside the permitted working directory'
         if not os.path.isfile(target_dir):
             return f'Error: "{file_path}" is not a file'
         with open(target_dir, "r") as f:
@@ -22,3 +22,22 @@ def get_file_content(working_directory: str, file_path: str) -> str:
 
     except Exception as e:
         return f"Error: {e}"
+
+
+schema_get_file_content = {
+    "type": "function",
+    "function": {
+        "name": "get_file_content",
+        "description": "Get files content from a specified file path",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "File path to get files from, relative to the working directory",
+                },
+            },
+            "required": ["file_path"],
+        },
+    },
+}
