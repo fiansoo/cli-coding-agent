@@ -1,4 +1,5 @@
 import os
+import sys
 import argparse
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -39,9 +40,8 @@ def generate_content(client, messages):
         print("User prompt:", args.user_prompt)
         print("Prompt tokens:", response.usage.prompt_tokens)
         print("Response tokens:", response.usage.completion_tokens)
-
-    print("Response:")
     message = response.choices[0].message
+    messages.append(message)
     if message.tool_calls:
         for tool_call in message.tool_calls:
             result_message = call_function(tool_call, args.verbose)
@@ -56,10 +56,21 @@ def generate_content(client, messages):
                 )
             if args.verbose:
                 print(f"-> {result_message['content']}")
+            messages.append(result_message)
+        return None
+    else:
+        return message.content or ""
 
 
 def main() -> None:
-    generate_content(client, messages)
+    for _ in range(20):
+        final_text = generate_content(client, messages)
+        if final_text is not None:
+            print(final_text)
+            break
+    else:
+        print("Reached maximum iterations (20) without a final response.")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
