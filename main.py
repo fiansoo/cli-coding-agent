@@ -1,12 +1,10 @@
-from email import message
 import os
 import argparse
-from tabnanny import verbose
 from dotenv import load_dotenv
 from openai import OpenAI
 from prompts import system_prompt
 from call_function import available_functions
-import json
+from call_function import call_function
 
 parser = argparse.ArgumentParser(description="Chatbot")
 parser.add_argument("user_prompt", type=str, help="User prompt")
@@ -46,10 +44,18 @@ def generate_content(client, messages):
     message = response.choices[0].message
     if message.tool_calls:
         for tool_call in message.tool_calls:
-            function_args = json.loads(tool_call.function.arguments or "{}")
-            print(f"Calling function: {tool_call.function.name}({function_args})")
-    else:
-        print(message.content)
+            result_message = call_function(tool_call, args.verbose)
+            if not isinstance(result_message, dict) or "content" not in result_message:
+                raise RuntimeError(
+                    f'Tool "{tool_call.function.name}" returned a malformed tool message: {result_message!r}'
+                )
+            content = result_message["content"]
+            if not isinstance(content, str) or not content.strip():
+                raise RuntimeError(
+                    f'Tool "{tool_call.function.name}" returned an empty content payload'
+                )
+            if args.verbose:
+                print(f"-> {result_message['content']}")
 
 
 def main() -> None:
